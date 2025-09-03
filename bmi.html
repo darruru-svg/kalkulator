@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalkulator Berat & Tinggi Ideal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex items-center justify-center p-4">
+  <main class="w-full max-w-3xl bg-white rounded-2xl shadow-lg p-6 md:p-10">
+    <header class="mb-6 text-center">
+      <h1 class="text-2xl md:text-3xl font-semibold">Kalkulator Berat & Tinggi Ideal</h1>
+      <p class="text-sm text-gray-500 mt-1">Masukkan tinggi (cm) dan berat (kg). Dapatkan BMI, kategori, serta rentang berat ideal untuk tinggi Anda.</p>
+    </header>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="space-y-4">
+        <label class="block">
+          <span class="text-sm font-medium">Tinggi (cm)</span>
+          <input id="inputHeight" type="number" inputmode="numeric" min="30" max="300" step="0.5" placeholder="contoh: 170" class="mt-1 block w-full rounded-lg border-gray-200 shadow-sm p-3 focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+        </label>
+
+        <label class="block">
+          <span class="text-sm font-medium">Berat (kg)</span>
+          <input id="inputWeight" type="number" inputmode="numeric" min="1" max="500" step="0.1" placeholder="contoh: 65" class="mt-1 block w-full rounded-lg border-gray-200 shadow-sm p-3 focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+        </label>
+
+        <div class="flex gap-3 mt-1">
+          <button id="btnCalcBMI" class="flex-1 py-3 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition">Hitung BMI</button>
+          <button id="btnIdealWeight" class="flex-1 py-3 rounded-lg border border-indigo-600 text-indigo-600 font-medium hover:bg-indigo-50 transition">Berat Ideal</button>
+        </div>
+
+        <div class="flex gap-3">
+          <button id="btnIdealHeight" class="flex-1 py-3 rounded-lg bg-green-600 text-white font-medium hover:bg-green-700 transition">Tinggi Ideal untuk Berat</button>
+          <button id="btnReset" class="py-3 px-4 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50">Reset</button>
+        </div>
+      </div>
+
+      <div class="bg-gray-50 rounded-lg p-4 md:p-6 shadow-inner">
+        <h2 class="text-lg font-semibold mb-3">Hasil</h2>
+        <div id="resultCard" class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs text-gray-500">BMI</div>
+              <div id="bmiValue" class="text-2xl font-bold">-</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-gray-500">Kategori</div>
+              <div id="bmiCategory" class="font-medium">-</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs text-gray-500">Rentang Berat Ideal (BMI 18.5 - 24.9)</div>
+            <div id="idealWeightRange" class="font-medium">-</div>
+          </div>
+
+          <div>
+            <div class="text-xs text-gray-500">Tinggi Ideal untuk Berat Saat Ini</div>
+            <div id="idealHeightRange" class="font-medium">-</div>
+          </div>
+
+          <div>
+            <div class="text-xs text-gray-500">Saran Singkat</div>
+            <div id="advice" class="text-sm text-gray-700">Masukkan berat dan tinggi lalu klik "Hitung BMI".</div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label class="text-xs text-gray-500">Visualisasi BMI</label>
+          <div class="w-full bg-white rounded-full h-4 mt-2 overflow-hidden border border-gray-200">
+            <div id="bmiBar" class="h-4 rounded-full" style="width:0%"></div>
+          </div>
+          <div class="flex justify-between text-xs text-gray-400 mt-2">
+            <span>Kurus</span>
+            <span>Normal</span>
+            <span>Gemuk</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-6 text-center text-xs text-gray-400">
+      Hanya sebagai panduan umum — untuk rekomendasi medis, konsultasikan dengan tenaga kesehatan.
+    </footer>
+  </main>
+
+  <script>
+    // Helper: format number to 1 or 2 decimals nicely
+    function fmt(num, decimals = 1) {
+      if (Number.isNaN(num) || !isFinite(num)) return '-';
+      return parseFloat(num.toFixed(decimals));
+    }
+
+    function getCategory(bmi) {
+      if (bmi < 18.5) return {label: 'Kurus (Underweight)', color: 'bg-blue-400', pct: 15};
+      if (bmi < 25) return {label: 'Normal', color: 'bg-green-400', pct: 50};
+      if (bmi < 30) return {label: 'Kelebihan Berat (Overweight)', color: 'bg-yellow-400', pct: 75};
+      return {label: 'Obesitas', color: 'bg-red-400', pct: 95};
+    }
+
+    const el = {
+      inputHeight: document.getElementById('inputHeight'),
+      inputWeight: document.getElementById('inputWeight'),
+      btnCalcBMI: document.getElementById('btnCalcBMI'),
+      btnIdealWeight: document.getElementById('btnIdealWeight'),
+      btnIdealHeight: document.getElementById('btnIdealHeight'),
+      btnReset: document.getElementById('btnReset'),
+      bmiValue: document.getElementById('bmiValue'),
+      bmiCategory: document.getElementById('bmiCategory'),
+      idealWeightRange: document.getElementById('idealWeightRange'),
+      idealHeightRange: document.getElementById('idealHeightRange'),
+      advice: document.getElementById('advice'),
+      bmiBar: document.getElementById('bmiBar')
+    };
+
+    function calculateBMI(heightCm, weightKg) {
+      if (!heightCm || !weightKg) return NaN;
+      const h = heightCm / 100;
+      return weightKg / (h * h);
+    }
+
+    function showBMI(bmi) {
+      el.bmiValue.textContent = isFinite(bmi) ? fmt(bmi, 1) : '-';
+      const cat = isFinite(bmi) ? getCategory(bmi) : {label: '-', color: '', pct: 0};
+      el.bmiCategory.textContent = cat.label;
+      // Set bar
+      el.bmiBar.style.width = Math.min(100, Math.max(0, cat.pct)) + '%';
+      el.bmiBar.className = 'h-4 rounded-full ' + (cat.color || 'bg-gray-300');
+    }
+
+    function calculateIdealWeightRange(heightCm) {
+      if (!heightCm) return [NaN, NaN];
+      const h = heightCm / 100;
+      const low = 18.5 * h * h;
+      const high = 24.9 * h * h;
+      return [low, high];
+    }
+
+    function calculateIdealHeightRangeForWeight(weightKg) {
+      if (!weightKg) return [NaN, NaN];
+      // For given weight, ideal height range where BMI is between 18.5 and 24.9
+      const minH = Math.sqrt(weightKg / 24.9); // meters
+      const maxH = Math.sqrt(weightKg / 18.5); // meters
+      return [minH * 100, maxH * 100]; // convert to cm
+    }
+
+    function updateAdvice(bmi) {
+      if (!isFinite(bmi)) {
+        el.advice.textContent = 'Masukkan nilai valid untuk tinggi dan berat lalu klik Hitung.';
+        return;
+      }
+      if (bmi < 18.5) el.advice.textContent = 'Anda tergolong kurus. Pertimbangkan menambah asupan kalori sehat dan konsultasi gizi.';
+      else if (bmi < 25) el.advice.textContent = 'BMI Anda normal. Pertahankan pola makan seimbang dan aktivitas fisik.';
+      else if (bmi < 30) el.advice.textContent = 'Kelebihan berat. Perimbangkan pengaturan pola makan dan olahraga.';
+      else el.advice.textContent = 'Obesitas. Disarankan berkonsultasi dengan tenaga kesehatan untuk rencana penurunan berat badan.';
+    }
+
+    el.btnCalcBMI.addEventListener('click', () => {
+      const h = parseFloat(el.inputHeight.value);
+      const w = parseFloat(el.inputWeight.value);
+      const bmi = calculateBMI(h, w);
+      showBMI(bmi);
+      const [lowW, highW] = calculateIdealWeightRange(h);
+      el.idealWeightRange.textContent = isFinite(lowW) ? `${fmt(lowW,1)} kg — ${fmt(highW,1)} kg` : '-';
+      const [minH, maxH] = calculateIdealHeightRangeForWeight(w);
+      el.idealHeightRange.textContent = isFinite(minH) ? `${fmt(minH,0)} cm — ${fmt(maxH,0)} cm` : '-';
+      updateAdvice(bmi);
+    });
+
+    el.btnIdealWeight.addEventListener('click', () => {
+      const h = parseFloat(el.inputHeight.value);
+      if (!h) {
+        el.idealWeightRange.textContent = 'Masukkan tinggi Anda (cm) terlebih dahulu.';
+        return;
+      }
+      const [lowW, highW] = calculateIdealWeightRange(h);
+      el.idealWeightRange.textContent = `${fmt(lowW,1)} kg — ${fmt(highW,1)} kg`;
+      el.advice.textContent = 'Rentang berat ideal dihitung berdasarkan BMI 18.5–24.9.';
+    });
+
+    el.btnIdealHeight.addEventListener('click', () => {
+      const w = parseFloat(el.inputWeight.value);
+      if (!w) {
+        el.idealHeightRange.textContent = 'Masukkan berat Anda (kg) terlebih dahulu.';
+        return;
+      }
+      const [minH, maxH] = calculateIdealHeightRangeForWeight(w);
+      el.idealHeightRange.textContent = `${fmt(minH,0)} cm — ${fmt(maxH,0)} cm`;
+      el.advice.textContent = 'Rentang tinggi ideal menunjukkan kisaran tinggi (cm) untuk mencapai BMI 18.5–24.9. Catatan: tinggi sebenarnya dipengaruhi genetik dan pertumbuhan sebelumnya.';
+    });
+
+    el.btnReset.addEventListener('click', () => {
+      el.inputHeight.value = '';
+      el.inputWeight.value = '';
+      showBMI(NaN);
+      el.idealWeightRange.textContent = '-';
+      el.idealHeightRange.textContent = '-';
+      el.advice.textContent = 'Masukkan berat dan tinggi lalu klik "Hitung BMI".';
+    });
+
+    // initialize
+    showBMI(NaN);
+  </script>
+</body>
+</html>
